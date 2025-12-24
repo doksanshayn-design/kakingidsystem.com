@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Sign In</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="center-page">
+    
+  <div class="page-wrapper">
+    <img src="1.gif" alt="Employee GIF" class="login-gif">
+    
+<div class="container medium">
+  <h2>Kaking Employee ID</h2>
+  <input type="email" id="email" placeholder="Enter Your Email Address" required>
+  <button onclick="signin()">Sign In</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAkNuL92de71JushhGxV3kiuwAyWBSpQrc",
+  authDomain: "myprojectforid123.firebaseapp.com",
+  projectId: "myprojectforid123",
+  storageBucket: "myprojectforid123.appspot.com",
+  messagingSenderId: "663192356074",
+  appId: "1:663192356074:web:71dca1442b2231c9ff4393"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const adminEmail = "juliusohinaacebo@gmail.com";
+
+window.signin = async () => {
+    const email = document.getElementById("email").value.trim().toLowerCase();
+    if(!email.endsWith("@gmail.com")) {
+        alert("Email must be a Gmail account!");
+        return;
+    }
+
+    localStorage.setItem("currentUser", email);
+
+    if(email === adminEmail){
+        window.location.href = "view.html";
+        return;
+    }
+
+    try {
+        const usersRef = collection(db,"users");
+        const q = query(usersRef, where("email","==",email));
+        const snapshot = await getDocs(q);
+
+        if(!snapshot.empty){
+            window.location.href = "profile.html";
+        } else {
+            localStorage.setItem("prefillEmail", email);
+            window.location.href = "signup.html";
+        }
+    } catch(err) {
+        console.error(err);
+        alert("Failed to connect to Firestore");
+    }
+};
+</script>
+
+</body>
+</html>

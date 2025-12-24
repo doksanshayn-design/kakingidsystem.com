@@ -1,0 +1,173 @@
+/* General body and layout */
+body {
+    font-family: 'Roboto', sans-serif;
+    background: #1877f2;
+    margin: 0;
+    padding: 0;
+}
+
+.page-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Small GIF above yellow box */
+.login-gif {
+    width: 80px;          /* 👈 SMALL size */
+    height: auto;
+    margin-bottom: 15px; /* space between gif and box */
+}
+
+
+/* GIF styling */
+.login-gif {
+    width: 140px;
+    height: auto;
+}
+
+.center-page {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.container {
+    background:rgb(242, 242, 113);
+    padding: 40px 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    width: 450px;
+}
+
+h2, h1 {
+    text-align: center;
+    color: #070708;
+}
+
+/* Input and button styles */
+input, button {
+    width: 100%;
+    padding: 12px 5px;
+    margin: 8px 0 15px 0;
+    border-radius: 8px;
+    font-size: 15px;
+    border: 1px solid #ccd0d5;
+}
+
+input:focus {
+    border-color: #1877f2;
+    outline: none;
+}
+
+button {
+    border: none;
+    color: white;
+    background: #1877f2;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1877f2;
+}
+
+/* Labels */
+label {
+    display: block;
+    margin-top: 10px;
+    font-weight: 500;
+    color: #1c1e21;
+}
+
+/* Profile images */
+img.profile {
+    max-width: 150px;
+    border-radius: 50%;
+    display: block;
+    margin: 0 auto 20px auto;
+}
+
+img.signature {
+    max-width: 150px;
+    border-radius: 8px;
+    display: block;
+    margin: 20px auto 0 auto;
+}
+
+/* Admin table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+thead th {
+    background:yellow;
+    color: black;
+    padding: 12px;
+    text-transform: uppercase;
+    font-weight: 500;
+    font-size: 14px;
+}
+
+tbody td {
+    padding: 12px;
+    text-align: center;
+    vertical-align: middle;
+    color: #1c1e21;
+    font-size: 14px;
+}
+
+tr:nth-child(even) {
+    background: #f9f9f9;
+}
+
+tr:hover {
+    background: #e9f0ff;
+}
+
+img {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    object-fit: cover;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+img:hover {
+    transform: scale(1.1);
+}
+
+.deleteBtn {
+    background: #e53935;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.deleteBtn:hover {
+    background: #c62828;
+}
+
+.logoutBtn {
+    margin-top: 25px;
+    width: 200px;
+    background:yellow;
+    color: black;
+    padding: 10px;
+}
+
+.logoutBtn:hover {
+    background: #165ecf;
+    transform: translateY(-2px);
+}
+
+
+

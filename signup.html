@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Signup / Edit Profile</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body class="center-page">
+
+<div class="container">
+  <h2>Fill up the ID Form</h2>
+
+  <input type="email" id="email" placeholder="Email" readonly>
+  <input type="text" id="name" placeholder="Full Name">
+  <input type="text" id="position" placeholder="Position">
+  <input type="text" id="idNumber" placeholder="ID Number">
+  <input type="date" id="dateHired">
+  <input type="text" id="phone" placeholder="Phone Number">
+  <input type="text" id="homeAddress" placeholder="Home Address">
+  <input type="text" id="emergencyContactName" placeholder="Emergency Contact Name">
+  <input type="text" id="emergencyContactPhone" placeholder="Emergency Contact Phone">
+
+  <label>Profile Picture:</label>
+  <input type="file" id="profilePic">
+
+  <label>Signature:</label>
+  <input type="file" id="signaturePic">
+
+  <button onclick="saveUser()">Save</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAkNuL92de71JushhGxV3kiuwAyWBSpQrc",
+  authDomain: "myprojectforid123.firebaseapp.com",
+  projectId: "myprojectforid123",
+  storageBucket: "myprojectforid123.appspot.com",
+  messagingSenderId: "663192356074",
+  appId: "1:663192356074:web:71dca1442b2231c9ff4393"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const adminEmail = "juliusohinaacebo@gmail.com";
+const currentUser = localStorage.getItem("currentUser");
+if (currentUser) document.getElementById("email").value = currentUser;
+
+// Convert file → Base64
+function fileToBase64(file) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.readAsDataURL(file);
+  });
+}
+
+// Prefill old data
+(async () => {
+  if (!currentUser) return;
+
+  const snap = await getDoc(doc(db, "users", currentUser));
+  if (!snap.exists()) return;
+
+  const u = snap.data();
+  document.getElementById("name").value = u.name || "";
+  document.getElementById("position").value = u.position || "";
+  document.getElementById("idNumber").value = u.idNumber || "";
+  document.getElementById("dateHired").value = u.dateHired || "";
+  document.getElementById("phone").value = u.phone || "";
+  document.getElementById("homeAddress").value = u.homeAddress || "";
+  document.getElementById("emergencyContactName").value = u.emergencyContactName || "";
+  document.getElementById("emergencyContactPhone").value = u.emergencyContactPhone || "";
+})();
+
+// SAVE USER (Base64 version)
+window.saveUser = async () => {
+  const email = document.getElementById("email").value;
+
+  const profileFile = document.getElementById("profilePic").files[0];
+  const signatureFile = document.getElementById("signaturePic").files[0];
+
+  let profilePicBase64 = "";
+  let signatureBase64 = "";
+
+  if (profileFile) profilePicBase64 = await fileToBase64(profileFile);
+  if (signatureFile) signatureBase64 = await fileToBase64(signatureFile);
+
+  const userRef = doc(db, "users", email);
+  const snap = await getDoc(userRef);
+  const oldData = snap.exists() ? snap.data() : {};
+
+  await setDoc(userRef, {
+    email,
+    name: document.getElementById("name").value,
+    position: document.getElementById("position").value,
+    idNumber: document.getElementById("idNumber").value,
+    dateHired: document.getElementById("dateHired").value,
+    phone: document.getElementById("phone").value,
+    homeAddress: document.getElementById("homeAddress").value,
+    emergencyContactName: document.getElementById("emergencyContactName").value,
+    emergencyContactPhone: document.getElementById("emergencyContactPhone").value,
+
+    profilePic: profilePicBase64 || oldData.profilePic || "",
+    signaturePic: signatureBase64 || oldData.signaturePic || "",
+
+    createdAt: oldData.createdAt || new Date().toISOString()
+  });
+
+  localStorage.setItem("currentUser", email);
+
+  if (email === adminEmail) {
+    window.location.href = "view.html";
+  } else {
+    window.location.href = "profile.html";
+  }
+};
+</script>
+
+</body>
+</html>

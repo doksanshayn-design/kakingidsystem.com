@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+</head>
+
+<body class="navy-bg admin-padding">
+
+<h1 style="color:white;">Employee's Information</h1>
+
+<div style="overflow-x:auto;">
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Email</th>
+<th>Name</th>
+<th>Position</th>
+<th>Profile</th>
+<th>Signature</th>
+<th>ID Number</th>
+<th>Date Hired</th>
+<th>Phone</th>
+<th>Home Address</th>
+<th>Emergency Contact</th>
+<th>Emergency Phone</th>
+<th>Barcode</th>
+</tr>
+</thead>
+<tbody id="userTable"></tbody>
+</table>
+</div>
+
+<div style="text-align:center;">
+<button class="logoutBtn" onclick="logout()">Logout</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import { getFirestore, collection, getDocs, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyAkNuL92de71JushhGxV3kiuwAyWBSpQrc",
+    authDomain: "myprojectforid123.firebaseapp.com",
+    projectId: "myprojectforid123",
+    storageBucket: "myprojectforid123.firebasestorage.app",
+    messagingSenderId: "663192356074",
+    appId: "1:663192356074:web:71dca1442b2231c9ff4393",
+    measurementId: "G-1LBD6503BJ"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+/* ADMIN CHECK */
+const adminEmail = "juliusohinaacebo@gmail.com";
+if (localStorage.getItem("currentUser") !== adminEmail) {
+    alert("Access Denied!");
+    window.location.href = "index.html";
+}
+
+const table = document.getElementById("userTable");
+
+/* Load Users */
+(async function loadUsers() {
+    const snapshot = await getDocs(collection(db, "users"));
+    table.innerHTML = "";
+    let index = 0;
+
+    snapshot.forEach(u => {
+        const data = u.data();
+        const id = u.id;
+        const barcodeID = "barcode" + index;
+
+        const row = `
+        <tr>
+            <td><button class="deleteBtn" onclick="deleteUser('${id}')">Delete</button></td>
+            <td>${data.email}</td>
+            <td>${data.name || ""}</td>
+            <td>${data.position || ""}</td>
+            <td>${data.profilePic ? `<img src="${data.profilePic}" class="table-img">` : "No Image"}</td>
+            <td>${data.signaturePic ? `<img src="${data.signaturePic}" class="table-img">` : "No Image"}</td>
+            <td>${data.idNumber || ""}</td>
+            <td>${data.dateHired || ""}</td>
+            <td>${data.phone || ""}</td>
+            <td>${data.homeAddress || ""}</td>
+            <td>${data.emergencyContactName || ""}</td>
+            <td>${data.emergencyContactPhone || ""}</td>
+            <td><svg id="${barcodeID}"></svg></td>
+        </tr>`;
+
+        table.innerHTML += row;
+
+        // Generate barcode
+        JsBarcode(`#${barcodeID}`, data.idNumber || "NA", {
+            format: "CODE128",
+            width: 2,
+            height: 40,
+            displayValue: false
+        });
+
+        // Make barcode clickable for download
+        const svgElement = document.getElementById(barcodeID);
+        svgElement.style.cursor = "pointer";
+        svgElement.addEventListener("click", () => {
+            const serializer = new XMLSerializer();
+            const svgString = serializer.serializeToString(svgElement);
+
+            // Create a canvas
+            const canvas = document.createElement("canvas");
+            const img = new Image();
+
+            img.onload = () => {
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0);
+
+                // Trigger download
+                const pngFile = canvas.toDataURL("image/png");
+                const downloadLink = document.createElement("a");
+                downloadLink.href = pngFile;
+                downloadLink.download = `barcode_${data.idNumber || id}.png`;
+                downloadLink.click();
+            };
+
+            img.src = "data:image/svg+xml;base64," + btoa(svgString);
+        });
+
+        index++;
+    });
+})();
+
+/* DELETE USER */
+window.deleteUser = async (id) => {
+    if (confirm("Delete this user?")) {
+        await deleteDoc(doc(db, "users", id));
+        location.reload();
+    }
+};
+
+/* LOGOUT */
+window.logout = () => {
+    localStorage.removeItem("currentUser");
+    window.location.href = "index.html";
+};
+</script>
+
+</body>
+</html>
